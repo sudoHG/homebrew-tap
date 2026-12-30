@@ -1,0 +1,37 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Audit, install and uninstall the cask
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tap="$(brew --repository)/Library/Taps/sudohg/homebrew-tap"
+          mkdir -p "$(dirname "$tap")"
+          cp -R "$GITHUB_WORKSPACE" "$tap"
+          brew style sudohg/tap
+          brew audit --cask --strict --online sudohg/tap/askkey
+          brew install --cask sudohg/tap/askkey
+          app="/Applications/Ask Key.app"
+          codesign --verify --deep --strict "$app"
+          spctl --assess --type execute --verbose "$app"
+          installed="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
+          grep -Fq "version \"$installed\"" "$tap/Casks/askkey.rb"
+          brew uninstall --cask askkey
+          test ! -e "$app"
