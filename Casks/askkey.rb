@@ -2,8 +2,7 @@ cask "askkey" do
   version "0.9.0"
   sha256 "22cecf96a02c91802554ed305ee33e53843a3177ef397d9ce998695459aebaf2"
 
-  url "https://github.com/sudoHG/AskKey/releases/download/v#{version}/AskKey-#{version}.dmg",
-      verified: "github.com/sudoHG/AskKey/"
+  url "https://github.com/sudoHG/AskKey/releases/download/v#{version}/AskKey-#{version}.dmg"
   name "Ask Key"
   name "请旨"
   desc "Local credential store that asks before AI agents use a secret"
