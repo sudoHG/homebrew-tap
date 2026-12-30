@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Audit, install and uninstall the cask
+      - name: Install, uninstall and audit the cask
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -25,8 +25,7 @@ jobs:
           tap="$(brew --repository)/Library/Taps/sudohg/homebrew-tap"
           mkdir -p "$(dirname "$tap")"
           cp -R "$GITHUB_WORKSPACE" "$tap"
-          brew style sudohg/tap
-          brew audit --cask --strict --online sudohg/tap/askkey
+          # First, so that the command in the README is tested without any trust step.
           brew install --cask sudohg/tap/askkey
           app="/Applications/Ask Key.app"
           codesign --verify --deep --strict "$app"
@@ -35,3 +34,6 @@ jobs:
           grep -Fq "version \"$installed\"" "$tap/Casks/askkey.rb"
           brew uninstall --cask askkey
           test ! -e "$app"
+          brew trust sudohg/tap
+          brew style sudohg/tap
+          brew audit --cask --strict --online sudohg/tap/askkey
